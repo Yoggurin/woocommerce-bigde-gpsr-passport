@@ -26,8 +26,8 @@ With **BIGDE.LIVE**, you generate a single live 24-EU-language Digital Product P
 
 ## Installation
 
-1. Download the ready-to-install `.zip` from [https://bigde.live/downloads/woocommerce-bigde-passport.zip](https://bigde.live/downloads/woocommerce-bigde-passport.zip) (or zip this repository).
-2. In your WordPress Admin, go to **Plugins → Add New → Upload Plugin**.
+1. Download the latest release package from the [GitHub Releases](https://github.com/Yoggurin/woocommerce-bigde-gpsr-passport/releases) page (or clone/download this repository directly from GitHub).
+2. In your WordPress Admin, go to **Plugins → Add New → Upload Plugin** and upload the plugin package.
 3. Activate **BIGDE EU GPSR & Digital Product Passport**.
 4. Edit any WooCommerce product, enter your BIGDE Passport ID (created at [bigde.live/studio](https://bigde.live/studio)), and click **Update**.
 
