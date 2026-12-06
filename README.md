@@ -3,9 +3,11 @@
 Embed live 24-language **EU GPSR (Regulation (EU) 2023/988)** and **ESPR Digital Product Passport (Regulation (EU) 2024/1781)** compliance blocks directly on your WooCommerce product pages.
 
 - **Official Platform:** [https://bigde.live](https://bigde.live)
+- **About BIGDE (Official Brand Page):** [https://bigde.live/about](https://bigde.live/about)
 - **Free GPSR Art. 19 Storefront URL Checker:** [https://bigde.live/checker](https://bigde.live/checker)
 - **QR Passport Studio (14-Day Free Trial):** [https://bigde.live/studio](https://bigde.live/studio)
 - **B2B Partner Program (30% Recurring):** [https://bigde.live/partners](https://bigde.live/partners)
+- **BIGDE Open Compliance Hub (GitHub):** [https://github.com/Yoggurin/bigde](https://github.com/Yoggurin/bigde)
 
 ## Why EU WooCommerce Stores Need This
 
