@@ -1,8 +1,8 @@
 === BIGDE EU GPSR & Digital Product Passport for WooCommerce ===
 Contributors: yoggu
-Tags: gpsr, eu-compliance, digital-product-passport, woocommerce, product-safety
+Tags: gpsr, woocommerce, responsible-person, digital-product-passport, espr
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.2
 License: GPLv2 or later
@@ -20,6 +20,15 @@ This lightweight plugin works **100% standalone** inside WooCommerce and also su
 * Automatically renders an accessible **EU GPSR Product Safety & Compliance** card on single product pages using only your local WordPress database.
 * Optionally links to an external 24-language `.LIVE` Digital Product Passport and Safety Sheet PDF if you enter a BIGDE Passport ID.
 * Zero external JavaScript, zero tracking, and compatible with WooCommerce HPOS.
+
+= Optional External Tools =
+
+Need help verifying your store's EU GPSR readiness or generating 24-language Digital Product Passports and printable safety labels? You can optionally use our independent web tools:
+
+* [Free EU GPSR Readiness Checker](https://bigde.live/checker) — check product compliance requirements before publishing.
+* [BIGDE Digital Product Passport Studio](https://bigde.live/studio) — create hosted 24-language `.LIVE` safety sheets and downloadable PDFs.
+
+All WooCommerce fields in this plugin remain 100% functional standalone with zero account required.
 
 == External services ==
 
@@ -40,8 +49,16 @@ This plugin works standalone with local WooCommerce product fields and makes **z
 = Does this plugin work standalone without a BIGDE account? =
 Yes. You can fill in the Manufacturer, EU Responsible Person, Batch/Model, and Safety Warnings fields directly inside WooCommerce and they will render on your product page with zero external dependencies.
 
+= Does this apply to UK sellers shipping to the EU or Northern Ireland (Windsor Framework)? =
+Yes. Under Regulation (EU) 2023/988 (GPSR) and the **Windsor Framework**, businesses based in Great Britain (UK) or outside the EU that sell physical consumer products to customers in the EU or **Northern Ireland** must appoint an EU/NI-established **Responsible Person** and display their name, postal address, and electronic contact on the product listing. You can enter those details directly in the plugin's **EU Responsible Person** fields.
+
 = Is it compatible with WooCommerce HPOS? =
 Yes, it uses standard WooCommerce product meta and summary hooks with zero custom tables.
+
+== Screenshots ==
+
+1. WooCommerce Product Data -> General tab showing standalone EU GPSR Manufacturer, EU Responsible Person, Batch/Model/GTIN, Safety Warnings, and optional BIGDE Passport ID fields.
+2. Public WooCommerce product page displaying the accessible EU GPSR Product Safety & Compliance card with zero external JavaScript.
 
 == Changelog ==
 
