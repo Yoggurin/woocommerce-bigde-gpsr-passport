@@ -1,0 +1,56 @@
+name: Deploy to WordPress.org SVN
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "readme.txt"
+      - "woocommerce-bigde-passport.php"
+      - ".github/workflows/wp-org-deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Subversion
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq subversion
+
+      - name: Sync plugin files to WordPress.org SVN
+        env:
+          SVN_USERNAME: yoggu
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: bigde-gpsr-passport-for-woocommerce
+        run: |
+          set -euo pipefail
+          if [ -z "${SVN_PASSWORD}" ]; then
+            echo "ERROR: Missing SVN_PASSWORD repository secret."
+            exit 1
+          fi
+
+          STABLE_TAG=$(grep -i "^Stable tag:" readme.txt | head -n1 | cut -d':' -f2 | tr -d ' \r\n')
+          echo "Detected Stable tag: ${STABLE_TAG}"
+
+          svn checkout "https://plugins.svn.wordpress.org/${SLUG}" /tmp/wp-svn \
+            --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
+
+          mkdir -p /tmp/wp-svn/trunk "/tmp/wp-svn/tags/${STABLE_TAG}"
+          cp -f readme.txt woocommerce-bigde-passport.php /tmp/wp-svn/trunk/
+          cp -f readme.txt woocommerce-bigde-passport.php "/tmp/wp-svn/tags/${STABLE_TAG}/"
+
+          cd /tmp/wp-svn
+          svn status | awk '/^\?/{print substr($0, 9)}' | xargs -r -I{} svn add --force "{}"
+          svn status
+
+          if [ -n "$(svn status)" ]; then
+            svn commit \
+              --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive \
+              -m "Sync ${SLUG} ${STABLE_TAG} from GitHub"
+            echo "WordPress.org SVN updated successfully."
+          else
+            echo "No changes to commit to WordPress.org SVN."
+          fi
