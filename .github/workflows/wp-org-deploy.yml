@@ -35,7 +35,9 @@ jobs:
           STABLE_TAG=$(grep -i "^Stable tag:" readme.txt | head -n1 | cut -d':' -f2 | tr -d ' \r\n')
           echo "Detected Stable tag: ${STABLE_TAG}"
 
-          svn checkout "https://plugins.svn.wordpress.org/${SLUG}" /tmp/wp-svn \
+          svn checkout "https://plugins.svn.wordpress.org/${SLUG}" /tmp/wp-svn --depth immediates \
+            --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
+          svn update --set-depth infinity /tmp/wp-svn/trunk \
             --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
 
           mkdir -p /tmp/wp-svn/trunk "/tmp/wp-svn/tags/${STABLE_TAG}"
