@@ -2,9 +2,11 @@
 
 Embed live 24-language **EU GPSR (Regulation (EU) 2023/988)** and **ESPR Digital Product Passport (Regulation (EU) 2024/1781)** compliance blocks directly on your WooCommerce product pages.
 
+- **Official WordPress.org Plugin:** [https://wordpress.org/plugins/bigde-gpsr-passport-for-woocommerce/](https://wordpress.org/plugins/bigde-gpsr-passport-for-woocommerce/)
 - **Official Platform:** [https://bigde.live](https://bigde.live)
 - **About BIGDE (Official Brand Page):** [https://bigde.live/about](https://bigde.live/about)
 - **Free GPSR Art. 19 Storefront URL Checker:** [https://bigde.live/checker](https://bigde.live/checker)
+- **Chrome Web Store Art. 19 Auditor Extension:** [https://chromewebstore.google.com/detail/dgpdmkbhhhdhcdfokoodjfnnohpnikmg](https://chromewebstore.google.com/detail/dgpdmkbhhhdhcdfokoodjfnnohpnikmg)
 - **QR Passport Studio (14-Day Free Trial):** [https://bigde.live/studio](https://bigde.live/studio)
 - **B2B Partner Program (30% Recurring):** [https://bigde.live/partners](https://bigde.live/partners)
 - **BIGDE Open Compliance Hub (GitHub):** [https://github.com/Yoggurin/bigde](https://github.com/Yoggurin/bigde)
@@ -21,10 +23,11 @@ With **BIGDE.LIVE**, you generate a single live 24-EU-language Digital Product P
 
 ## Features
 
-- Adds a dedicated **BIGDE Passport ID / URL** field in the WooCommerce Product Data panel.
-- Automatically renders a clean, responsive **EU GPSR & Digital Product Passport** compliance card on single product pages.
+- Adds dedicated **BIGDE Passport ID / URL** and **Batch / Lot / Serial (Art. 9(5))** fields in the WooCommerce Product Data panel.
+- **1-Click Pre-Filled QR Passport Studio Launch (`v1.0.3`):** Opens `bigde.live/studio` pre-filled with the current WooCommerce Product Title, Brand, SKU, and Batch/Lot (zero background PHP API calls, 100% WordPress.org compliant).
+- Automatically renders a clean, responsive **EU GPSR & Digital Product Passport** compliance card (plus Schema.org `Product` JSON-LD `isRelatedTo`) on single product pages.
 - Links customers and EU market surveillance authorities directly to your live 24-language `.LIVE` product passport.
-- Zero bloat, no external JS dependencies, compatible with WooCommerce HPOS.
+- Zero bloat, no external JS dependencies, compatible with WooCommerce HPOS (`custom_order_tables`).
 
 ## Installation
 
