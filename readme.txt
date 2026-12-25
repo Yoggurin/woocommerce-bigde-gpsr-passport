@@ -4,7 +4,7 @@ Tags: gpsr, woocommerce, responsible-person, digital-product-passport, espr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,8 @@ This lightweight plugin works **100% standalone** inside WooCommerce and also su
 Need help verifying your store's EU GPSR readiness or generating 24-language Digital Product Passports and printable safety labels? You can optionally use our independent web tools:
 
 * [Free EU GPSR Readiness Checker](https://bigde.live/checker) — check product compliance requirements before publishing.
-* [BIGDE Digital Product Passport Studio](https://bigde.live/studio) — create hosted 24-language `.LIVE` safety sheets and downloadable PDFs.
+* [Official Chrome Web Store Inspector](https://chromewebstore.google.com/detail/dgpdmkbhhhdhcdfokoodjfnnohpnikmg) — 1-click in-tab EU GPSR Article 19 audit on live product pages.
+* [BIGDE Digital Product Passport Studio](https://bigde.live/studio) — create hosted 24-language `.LIVE` safety sheets, Amazon Seller Central PDFs, and Art. 9 Risk Dossiers (with 1-click product pre-fill directly from WooCommerce).
 
 All WooCommerce fields in this plugin remain 100% functional standalone with zero account required.
 
@@ -61,6 +62,10 @@ Yes, it uses standard WooCommerce product meta and summary hooks with zero custo
 2. Public WooCommerce product page displaying the accessible EU GPSR Product Safety & Compliance card with zero external JavaScript.
 
 == Changelog ==
+
+= 1.0.3 =
+* Added 1-click product pre-fill shortcut inside Product Data -> General to open BIGDE 24-Language QR & Amazon Safety PDF Studio pre-populated with product title, brand, SKU, and batch ID (zero background API calls).
+* Added plugin row quick links (24-Lang QR Studio, Free GPSR URL Checker, and review link) plus a non-intrusive, permanently dismissible in-panel feedback prompt after saving GPSR data.
 
 = 1.0.2 =
 * Added standalone WooCommerce EU GPSR Article 19 product fields (Manufacturer, EU Responsible Person, Batch/Model, Safety Warnings), updated slug/text-domain under 50 characters, and removed unimplemented local QR claims.
