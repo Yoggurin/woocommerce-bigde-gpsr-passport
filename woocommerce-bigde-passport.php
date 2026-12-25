@@ -3,7 +3,7 @@
  * Plugin Name:       BIGDE EU GPSR & Digital Product Passport for WooCommerce
  * Plugin URI:        https://bigde.live/studio
  * Description:       Display EU GPSR (2023/988) Article 19 manufacturer, EU Responsible Person, safety warnings, and BIGDE Digital Product Passports.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            BIGDE
@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+define( 'BIGDE_GPSR_VERSION', '1.0.3' );
+
 /**
  * Declare compatibility with WooCommerce High-Performance Order Storage (HPOS).
  */
@@ -31,13 +33,31 @@ add_action(
 );
 
 /**
+ * Add helpful documentation, free checker, and rating links on the Plugins list row.
+ *
+ * @param array<int, string> $links Existing plugin row meta links.
+ * @param string             $file  Plugin basename.
+ * @return array<int, string>
+ */
+function bigde_gpsr_plugin_row_meta( $links, $file ) {
+	if ( plugin_basename( __FILE__ ) !== $file ) {
+		return $links;
+	}
+	$links[] = '<a href="' . esc_url( 'https://bigde.live/studio?platform=woocommerce&from=woo-row-meta' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '24-Lang QR & Amazon PDF Studio', 'bigde-gpsr-passport-for-woocommerce' ) . '</a>';
+	$links[] = '<a href="' . esc_url( 'https://bigde.live/checker' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Free GPSR URL Checker', 'bigde-gpsr-passport-for-woocommerce' ) . '</a>';
+	$links[] = '<a href="' . esc_url( 'https://wordpress.org/support/plugin/bigde-gpsr-passport-for-woocommerce/reviews/#new-post' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Rate ★★★★★', 'bigde-gpsr-passport-for-woocommerce' ) . '</a>';
+	return $links;
+}
+add_filter( 'plugin_row_meta', 'bigde_gpsr_plugin_row_meta', 10, 2 );
+
+/**
  * Enqueue lightweight inline styles for the EU GPSR compliance box on product pages.
  */
 function bigde_gpsr_enqueue_styles() {
 	if ( ! function_exists( 'is_product' ) || ! is_product() ) {
 		return;
 	}
-	wp_register_style( 'bigde-gpsr-passport-for-woocommerce', false, array(), '1.0.2' );
+	wp_register_style( 'bigde-gpsr-passport-for-woocommerce', false, array(), BIGDE_GPSR_VERSION );
 	wp_enqueue_style( 'bigde-gpsr-passport-for-woocommerce' );
 	$css = '.bigde-gpsr-box{margin:16px 0;padding:14px 16px;border:2px solid #141413;border-radius:12px;background:#F5F2EB;color:#141413;font-size:13px;line-height:1.5}'
 		. '.bigde-gpsr-title{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:#003399;margin-bottom:8px}'
@@ -51,9 +71,24 @@ function bigde_gpsr_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'bigde_gpsr_enqueue_styles' );
 
 /**
- * Add standalone EU GPSR Article 19 fields + optional BIGDE Passport ID in Product Data -> General.
+ * Permanently dismiss the in-panel review prompt for the current user via AJAX.
+ */
+function bigde_gpsr_ajax_dismiss_review() {
+	check_ajax_referer( 'bigde_gpsr_dismiss_review', 'nonce' );
+	if ( ! current_user_can( 'edit_products' ) ) {
+		wp_send_json_error( array( 'message' => 'Unauthorized' ), 403 );
+	}
+	update_user_meta( get_current_user_id(), '_bigde_gpsr_review_dismissed', '1' );
+	wp_send_json_success( array( 'dismissed' => true ) );
+}
+add_action( 'wp_ajax_bigde_gpsr_dismiss_review', 'bigde_gpsr_ajax_dismiss_review' );
+
+/**
+ * Add standalone EU GPSR Article 19 fields + optional BIGDE Passport ID & 1-click Studio prefill helper in Product Data -> General.
  */
 function bigde_gpsr_add_product_fields() {
+	global $post;
+
 	echo '<div class="options_group">';
 	woocommerce_wp_text_input(
 		array(
@@ -100,6 +135,78 @@ function bigde_gpsr_add_product_fields() {
 			'description' => __( 'Optional: Paste a Passport ID or URL from BIGDE Studio (https://bigde.live/studio) to link to a 24-language Digital Product Passport.', 'bigde-gpsr-passport-for-woocommerce' ),
 		)
 	);
+
+	$post_id       = ( isset( $post ) && is_object( $post ) && isset( $post->ID ) ) ? (int) $post->ID : 0;
+	$product_title = ( $post_id > 0 ) ? get_the_title( $post_id ) : '';
+	$wc_sku        = ( $post_id > 0 ) ? (string) get_post_meta( $post_id, '_sku', true ) : '';
+	$batch_val     = ( $post_id > 0 ) ? (string) get_post_meta( $post_id, '_bigde_gpsr_batch_id', true ) : '';
+	$mfg_raw       = ( $post_id > 0 ) ? (string) get_post_meta( $post_id, '_bigde_gpsr_manufacturer', true ) : '';
+	$brand_guess   = '';
+	if ( '' !== $mfg_raw ) {
+		$parts       = explode( ',', $mfg_raw );
+		$brand_guess = trim( $parts[0] );
+	}
+	if ( '' === $brand_guess ) {
+		$brand_guess = (string) get_bloginfo( 'name' );
+	}
+
+	$studio_args = array(
+		'platform' => 'woocommerce',
+		'from'     => 'woo-plugin-103',
+	);
+	if ( '' !== $product_title ) {
+		$studio_args['product'] = $product_title;
+	}
+	if ( '' !== $brand_guess ) {
+		$studio_args['brand'] = $brand_guess;
+	}
+	if ( '' !== $wc_sku ) {
+		$studio_args['sku'] = $wc_sku;
+	}
+	if ( '' !== $batch_val ) {
+		$studio_args['batch'] = $batch_val;
+	}
+	$studio_url = add_query_arg( $studio_args, 'https://bigde.live/studio' );
+
+	$saved_count      = (int) get_option( 'bigde_gpsr_saved_count', 0 );
+	$user_id          = get_current_user_id();
+	$review_dismissed = ( $user_id > 0 ) ? (bool) get_user_meta( $user_id, '_bigde_gpsr_review_dismissed', true ) : true;
+	$show_review_ask  = ( $saved_count >= 1 && ! $review_dismissed );
+	$dismiss_nonce    = wp_create_nonce( 'bigde_gpsr_dismiss_review' );
+	?>
+	<div style="margin:10px 12px 14px;padding:12px 14px;border:1px solid #c3c4c7;border-left:4px solid #003399;border-radius:6px;background:#f8fafc;">
+		<div style="font-weight:600;color:#1d2327;margin-bottom:4px;">
+			<?php esc_html_e( 'Optional Multi-Channel & 24-EU-Language Companion (BIGDE Studio)', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+		</div>
+		<p style="margin:0 0 10px;padding:0;font-size:12px;color:#50575e;line-height:1.45;">
+			<?php esc_html_e( 'All fields above work 100% free & standalone in WooCommerce. Need a hosted 24-language .LIVE QR Passport, Amazon Seller Central Safety PDF, GPSR Art. 9 Risk Dossier, or printable thermal QR labels? Open BIGDE Studio pre-filled with this product:', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+		</p>
+		<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+			<a href="<?php echo esc_url( $studio_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary">
+				<?php esc_html_e( 'Pre-fill 24-Lang QR & Amazon PDF in BIGDE Studio ↗', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+			</a>
+			<a href="<?php echo esc_url( 'https://bigde.live/checker' ); ?>" target="_blank" rel="noopener noreferrer" class="button">
+				<?php esc_html_e( 'Free GPSR Art. 19 URL Checker ↗', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+			</a>
+		</div>
+		<?php if ( $show_review_ask ) : ?>
+			<div id="bigde-gpsr-review-bar" style="margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:12px;color:#334155;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+				<span>
+					<?php esc_html_e( '✓ EU GPSR product data saved! Did this free plugin save you time? A 30-second review on WordPress.org helps other EU & UK stores find it.', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+				</span>
+				<span style="white-space:nowrap;">
+					<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/bigde-gpsr-passport-for-woocommerce/reviews/#new-post' ); ?>" target="_blank" rel="noopener noreferrer" style="font-weight:600;color:#003399;text-decoration:underline;">
+						<?php esc_html_e( 'Leave a ★★★★★ Review', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+					</a>
+					&nbsp;&middot;&nbsp;
+					<button type="button" class="button-link" style="color:#64748b;text-decoration:underline;cursor:pointer;" onclick="(function(btn){var bar=document.getElementById('bigde-gpsr-review-bar');if(bar){bar.style.display='none';}if(window.ajaxurl){var fd=new FormData();fd.append('action','bigde_gpsr_dismiss_review');fd.append('nonce',btn.getAttribute('data-nonce'));fetch(window.ajaxurl,{method:'POST',credentials:'same-origin',body:fd});}})(this);" data-nonce="<?php echo esc_attr( $dismiss_nonce ); ?>">
+						<?php esc_html_e( 'Dismiss', 'bigde-gpsr-passport-for-woocommerce' ); ?>
+					</button>
+				</span>
+			</div>
+		<?php endif; ?>
+	</div>
+	<?php
 	echo '</div>';
 }
 add_action( 'woocommerce_product_options_general_product_data', 'bigde_gpsr_add_product_fields' );
@@ -117,19 +224,28 @@ function bigde_gpsr_save_product_fields( $post_id ) {
 		return;
 	}
 
-	$text_fields = array(
+	$has_any_gpsr = false;
+	$text_fields  = array(
 		'_bigde_gpsr_manufacturer',
 		'_bigde_gpsr_eu_rp',
 		'_bigde_gpsr_batch_id',
 	);
 	foreach ( $text_fields as $field_key ) {
 		if ( isset( $_POST[ $field_key ] ) ) {
-			update_post_meta( $post_id, $field_key, sanitize_text_field( wp_unslash( $_POST[ $field_key ] ) ) );
+			$val = sanitize_text_field( wp_unslash( $_POST[ $field_key ] ) );
+			update_post_meta( $post_id, $field_key, $val );
+			if ( '' !== $val ) {
+				$has_any_gpsr = true;
+			}
 		}
 	}
 
 	if ( isset( $_POST['_bigde_gpsr_warnings'] ) ) {
-		update_post_meta( $post_id, '_bigde_gpsr_warnings', sanitize_textarea_field( wp_unslash( $_POST['_bigde_gpsr_warnings'] ) ) );
+		$warn_val = sanitize_textarea_field( wp_unslash( $_POST['_bigde_gpsr_warnings'] ) );
+		update_post_meta( $post_id, '_bigde_gpsr_warnings', $warn_val );
+		if ( '' !== $warn_val ) {
+			$has_any_gpsr = true;
+		}
 	}
 
 	if ( isset( $_POST['_bigde_gpsr_passport_id'] ) ) {
@@ -137,6 +253,14 @@ function bigde_gpsr_save_product_fields( $post_id ) {
 		$raw      = preg_replace( '#^https?://(?:www\.)?bigde\.live/p/#i', '', trim( $raw ) );
 		$clean_id = sanitize_title( trim( $raw, '/' ) );
 		update_post_meta( $post_id, '_bigde_gpsr_passport_id', $clean_id );
+		if ( '' !== $clean_id ) {
+			$has_any_gpsr = true;
+		}
+	}
+
+	if ( $has_any_gpsr ) {
+		$prev = (int) get_option( 'bigde_gpsr_saved_count', 0 );
+		update_option( 'bigde_gpsr_saved_count', min( 9999, $prev + 1 ), false );
 	}
 }
 add_action( 'woocommerce_process_product_meta', 'bigde_gpsr_save_product_fields' );
