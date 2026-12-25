@@ -39,6 +39,12 @@ jobs:
             --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
           svn update --set-depth infinity /tmp/wp-svn/trunk \
             --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
+          svn update --set-depth immediates /tmp/wp-svn/tags \
+            --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
+          if [ -d "/tmp/wp-svn/tags/${STABLE_TAG}" ]; then
+            svn update --set-depth infinity "/tmp/wp-svn/tags/${STABLE_TAG}" \
+              --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
+          fi
 
           mkdir -p /tmp/wp-svn/trunk "/tmp/wp-svn/tags/${STABLE_TAG}"
           cp -f readme.txt woocommerce-bigde-passport.php /tmp/wp-svn/trunk/
