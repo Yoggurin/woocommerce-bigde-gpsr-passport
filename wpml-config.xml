@@ -1,0 +1,15 @@
+<wpml-config>
+  <custom-fields>
+    <custom-field action="translate">_bigde_gpsr_warnings</custom-field>
+    <custom-field action="copy-once">_bigde_gpsr_manufacturer</custom-field>
+    <custom-field action="copy-once">_bigde_gpsr_eu_rp</custom-field>
+    <custom-field action="copy">_bigde_gpsr_batch_id</custom-field>
+    <custom-field action="copy">_bigde_gpsr_passport_id</custom-field>
+    <custom-field action="copy">_bigde_gpsr_exempt</custom-field>
+  </custom-fields>
+  <admin-texts>
+    <key name="bigde_gpsr_default_warnings" />
+    <key name="bigde_gpsr_default_manufacturer" />
+    <key name="bigde_gpsr_default_eu_rp" />
+  </admin-texts>
+</wpml-config>

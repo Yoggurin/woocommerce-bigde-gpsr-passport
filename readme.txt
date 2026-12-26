@@ -4,7 +4,7 @@ Tags: gpsr, woocommerce, responsible-person, digital-product-passport, espr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,10 +16,11 @@ Under **Regulation (EU) 2023/988 (General Product Safety Regulation — GPSR Art
 
 This lightweight plugin works **100% standalone** inside WooCommerce and also supports optional linking to **BIGDE.LIVE** 24-language Digital Product Passports:
 
-* Adds standalone **GPSR Manufacturer & Address**, **EU Responsible Person**, **Batch / Model / GTIN**, and **Safety Warnings** fields in **Product Data -> General**.
-* Automatically renders an accessible **EU GPSR Product Safety & Compliance** card on single product pages using only your local WordPress database.
-* Optionally links to an external 24-language `.LIVE` Digital Product Passport and Safety Sheet PDF if you enter a BIGDE Passport ID.
-* Zero external JavaScript, zero tracking, and compatible with WooCommerce HPOS.
+* **Store-Wide Defaults & Automatic Inheritance (New in v1.1.0):** Set your default Manufacturer, EU/NI Responsible Person, and Safety Warnings once under **WooCommerce -> EU GPSR & DPP**. Every physical product inherits them automatically unless overridden or marked exempt!
+* **Variable Products, Native GTIN & ISO 18975 GS1 Digital Link:** Dedicated **EU GPSR & DPP** Product Data tab for Simple & Variable products, variation-level batch/GTIN overrides, automatic WooCommerce `_global_unique_id` (GTIN/EAN/UPC) fallback, and GS1 Digital Link (`/01/{GTIN14}`) routing.
+* **Native WooCommerce CSV Import/Export, WP REST API & WPML/Polylang:** Export and bulk-import all 5 EU GPSR fields in WooCommerce's built-in CSV tool, query/update via `WP REST API`, and translate seamlessly with `wpml-config.xml`.
+* **Optional 1-Click Cloud Bulk Sync:** Optionally paste a `BIGDE.LIVE` API Key to bulk-generate 24-EU-language `.LIVE` Digital Product Passports and Amazon Safety Sheet PDFs across your entire catalog in 1 click.
+* Zero external JavaScript on your storefront, zero background tracking, and 100% compatible with WooCommerce HPOS.
 
 = Optional External Tools =
 
@@ -33,7 +34,11 @@ All WooCommerce fields in this plugin remain 100% functional standalone with zer
 
 == External services ==
 
-This plugin works standalone with local WooCommerce product fields and makes **zero** background API calls from your WordPress server. Only if you optionally enter a BIGDE Passport ID on a product does it render outbound links on that product page to the public BIGDE Digital Product Passport viewer (`https://bigde.live/p/{passport_id}`) so shoppers and EU authorities can view the 24-language safety sheet hosted by BIGDE.
+This plugin works 100% standalone with local WooCommerce product fields and Store-Wide Defaults, and makes **zero** background or unsolicited API calls from your WordPress server.
+
+External communication with `https://bigde.live` occurs **only** if the store administrator explicitly opts in:
+1. If you optionally enter a BIGDE Passport ID on a product, the public product page renders outbound links to `https://bigde.live/p/{passport_id}` (or ISO 18975 GS1 Digital Link `https://bigde.live/01/{gtin14}`) so shoppers and EU authorities can view the 24-language safety sheet hosted by BIGDE.
+2. If you optionally paste a `bgd_live_...` API Key under **WooCommerce -> EU GPSR & DPP** and manually click **Sync Published Catalog with BIGDE.LIVE Now**, WordPress sends your public product compliance fields (title, SKU, GTIN, batch, manufacturer, EU Responsible Person, safety warnings, and featured image URL) to `https://bigde.live/api/v1/passports/bulk-upsert` to generate hosted 24-language Passports and save their Passport IDs back onto your products.
 
 * Service Website: [https://bigde.live](https://bigde.live)
 * Terms of Service: [https://bigde.live/terms](https://bigde.live/terms)
@@ -62,6 +67,13 @@ Yes, it uses standard WooCommerce product meta and summary hooks with zero custo
 2. Public WooCommerce product page displaying the accessible EU GPSR Product Safety & Compliance card with zero external JavaScript.
 
 == Changelog ==
+
+= 1.1.0 =
+* Added **Store-Wide EU GPSR Defaults & Automatic Inheritance** (**WooCommerce -> EU GPSR & DPP**): configure default Manufacturer, EU/NI Responsible Person, and Safety Warnings once for your entire catalog (virtual products automatically excluded, plus per-product exemption checkbox).
+* Added dedicated **EU GPSR & DPP** Product Data tab supporting **Variable**, Simple, Grouped, and External products, plus variation-level Batch/GTIN and Passport ID overrides.
+* Added automatic fallback to WooCommerce native `_global_unique_id` (GTIN/EAN/UPC) and **ISO/IEC 18975 GS1 Digital Link (`/01/{GTIN14}`)** URL support.
+* Added native **WooCommerce CSV Product Importer & Exporter** columns, **WP REST API (`show_in_rest`)** registration, and **`wpml-config.xml`** for WPML & Polylang multilingual stores.
+* Added optional, explicit opt-in **1-Click Bulk Catalog Sync** via `BIGDE.LIVE` API Key (`zero` background requests).
 
 = 1.0.3 =
 * Added 1-click product pre-fill shortcut inside Product Data -> General to open BIGDE 24-Language QR & Amazon Safety PDF Studio pre-populated with product title, brand, SKU, and batch ID (zero background API calls).
