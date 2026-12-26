@@ -4,7 +4,7 @@ Tags: gpsr, woocommerce, responsible-person, digital-product-passport, espr
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,12 @@ Yes, it uses standard WooCommerce product meta and summary hooks with zero custo
 
 == Changelog ==
 
+= 1.1.1 =
+* Security: the saved BIGDE API Key is no longer re-rendered inside the settings form. A masked hint (prefix + last 4 characters) is shown instead; leave the field blank to keep the stored key, paste a new one to replace it, or tick "Remove the saved API key".
+* Validation: invalid API Key formats (not bgd_live_...) now show an admin error and never overwrite the stored key.
+* GS1: GTIN/EAN/UPC values are now validated with the GS1 Mod-10 check digit before building ISO/IEC 18975 Digital Links (/01/{GTIN14}).
+* Bulk Sync: the summary now reports products skipped because the BIGDE plan SKU limit was reached, GTINs already registered by another BIGDE account (not linked), and locked passports.
+
 = 1.1.0 =
 * Added **Store-Wide EU GPSR Defaults & Automatic Inheritance** (**WooCommerce -> EU GPSR & DPP**): configure default Manufacturer, EU/NI Responsible Person, and Safety Warnings once for your entire catalog (virtual products automatically excluded, plus per-product exemption checkbox).
 * Added dedicated **EU GPSR & DPP** Product Data tab supporting **Variable**, Simple, Grouped, and External products, plus variation-level Batch/GTIN and Passport ID overrides.
@@ -87,3 +93,8 @@ Yes, it uses standard WooCommerce product meta and summary hooks with zero custo
 
 = 1.0.0 =
 * Initial release.
+
+== Upgrade Notice ==
+
+= 1.1.1 =
+Security hardening: the BIGDE API Key is no longer echoed back into the settings page HTML. Recommended update.

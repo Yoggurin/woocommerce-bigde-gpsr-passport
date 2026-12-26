@@ -3,7 +3,7 @@
  * Plugin Name:       BIGDE EU GPSR & Digital Product Passport for WooCommerce
  * Plugin URI:        https://bigde.live/studio
  * Description:       Display EU GPSR (2023/988) Article 19 manufacturer, EU Responsible Person, safety warnings, Store-Wide Defaults, Variable Product & GTIN/GS1 Digital Link support, CSV Import/Export, and optional BIGDE.LIVE 24-language Digital Product Passports.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            BIGDE
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BIGDE_GPSR_VERSION', '1.1.0' );
+define( 'BIGDE_GPSR_VERSION', '1.1.1' );
 
 /**
  * Declare compatibility with WooCommerce High-Performance Order Storage (HPOS).
@@ -47,7 +47,50 @@ function bigde_gpsr_normalize_gtin14( $raw ) {
 	if ( ! in_array( $len, array( 8, 12, 13, 14 ), true ) ) {
 		return '';
 	}
-	return str_pad( $clean, 14, '0', STR_PAD_LEFT );
+	$gtin14 = str_pad( $clean, 14, '0', STR_PAD_LEFT );
+	return bigde_gpsr_is_valid_gtin_check_digit( $gtin14 ) ? $gtin14 : '';
+}
+
+/**
+ * Validate the GS1 Mod-10 check digit of a 14-digit GTIN.
+ *
+ * @param string $gtin14 14-digit GTIN.
+ * @return bool
+ */
+function bigde_gpsr_is_valid_gtin_check_digit( $gtin14 ) {
+	$gtin14 = (string) $gtin14;
+	if ( ! preg_match( '/^[0-9]{14}$/', $gtin14 ) || preg_match( '/^0+$/', $gtin14 ) ) {
+		return false;
+	}
+	$sum = 0;
+	for ( $i = 0; $i < 13; $i++ ) {
+		$sum += (int) $gtin14[ $i ] * ( 0 === $i % 2 ? 3 : 1 );
+	}
+	return ( ( 10 - ( $sum % 10 ) ) % 10 ) === (int) $gtin14[13];
+}
+
+/**
+ * Build a masked, display-safe hint for a stored API key (never re-render the secret itself).
+ *
+ * @param string $key Stored API key.
+ * @return string Masked hint such as "bgd_live_ab12…wxyz", or empty string.
+ */
+function bigde_gpsr_mask_api_key( $key ) {
+	$key = (string) $key;
+	if ( strlen( $key ) < 17 ) {
+		return '' === $key ? '' : 'bgd_live_…';
+	}
+	return substr( $key, 0, 13 ) . '…' . substr( $key, -4 );
+}
+
+/**
+ * Whether a raw string has the BIGDE API key format (bgd_live_ + alphanumerics).
+ *
+ * @param string $key Raw key.
+ * @return bool
+ */
+function bigde_gpsr_is_valid_api_key_format( $key ) {
+	return (bool) preg_match( '/^bgd_live_[A-Za-z0-9]{16,128}$/', (string) $key );
 }
 
 /**
@@ -298,10 +341,22 @@ function bigde_gpsr_render_settings_page() {
 		update_option( 'bigde_gpsr_default_warnings', $def_warn );
 		update_option( 'bigde_gpsr_auto_gtin_fallback', $auto_gtin );
 
-		if ( isset( $_POST['bigde_gpsr_api_key'] ) ) {
-			$raw_key = sanitize_text_field( wp_unslash( $_POST['bigde_gpsr_api_key'] ) );
-			if ( '' === $raw_key || 0 === strpos( $raw_key, 'bgd_live_' ) ) {
-				update_option( 'bigde_gpsr_api_key', $raw_key, false );
+		if ( ! empty( $_POST['bigde_gpsr_api_key_remove'] ) ) {
+			update_option( 'bigde_gpsr_api_key', '', false );
+		} elseif ( isset( $_POST['bigde_gpsr_api_key'] ) ) {
+			$raw_key = trim( sanitize_text_field( wp_unslash( $_POST['bigde_gpsr_api_key'] ) ) );
+			// Blank field = keep the stored key (the secret is never echoed back into the form).
+			if ( '' !== $raw_key ) {
+				if ( bigde_gpsr_is_valid_api_key_format( $raw_key ) ) {
+					update_option( 'bigde_gpsr_api_key', $raw_key, false );
+				} else {
+					add_settings_error(
+						'bigde_gpsr_api_key',
+						'bigde_gpsr_api_key_invalid',
+						__( 'The BIGDE API Key was not saved: it must start with bgd_live_ followed by letters and digits. Your previously saved key (if any) was kept.', 'bigde-gpsr-passport-for-woocommerce' ),
+						'error'
+					);
+				}
 			}
 		}
 
@@ -317,10 +372,12 @@ function bigde_gpsr_render_settings_page() {
 	$def_warn  = (string) get_option( 'bigde_gpsr_default_warnings', '' );
 	$auto_gtin = ( 'no' !== get_option( 'bigde_gpsr_auto_gtin_fallback', 'yes' ) );
 	$api_key   = (string) get_option( 'bigde_gpsr_api_key', '' );
+	$api_key_hint = bigde_gpsr_mask_api_key( $api_key );
 	$sync_nonce = wp_create_nonce( 'bigde_gpsr_bulk_sync' );
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'EU GPSR (2023/988) & Digital Product Passport — Store Defaults & Bulk Sync', 'bigde-gpsr-passport-for-woocommerce' ); ?></h1>
+		<?php settings_errors( 'bigde_gpsr_api_key' ); ?>
 		<?php if ( $saved_notice ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Store-wide EU GPSR defaults saved. All non-virtual products without custom overrides now inherit these disclosures automatically.', 'bigde-gpsr-passport-for-woocommerce' ); ?></p></div>
 		<?php endif; ?>
@@ -375,9 +432,18 @@ function bigde_gpsr_render_settings_page() {
 					<tr>
 						<th scope="row"><label for="bigde_gpsr_api_key"><?php esc_html_e( 'BIGDE.LIVE API Key (Optional)', 'bigde-gpsr-passport-for-woocommerce' ); ?></label></th>
 						<td>
-							<input name="bigde_gpsr_api_key" id="bigde_gpsr_api_key" type="password" class="regular-text" value="<?php echo esc_attr( $api_key ); ?>" placeholder="bgd_live_..." autocomplete="off" />
+							<input name="bigde_gpsr_api_key" id="bigde_gpsr_api_key" type="password" class="regular-text" value="" placeholder="<?php echo esc_attr( '' !== $api_key_hint ? $api_key_hint : 'bgd_live_...' ); ?>" autocomplete="new-password" />
 							&nbsp;
 							<a href="<?php echo esc_url( 'https://bigde.live/dashboard' ); ?>" target="_blank" rel="noopener noreferrer" class="button"><?php esc_html_e( 'Get API Key in BIGDE Dashboard ↗', 'bigde-gpsr-passport-for-woocommerce' ); ?></a>
+							<?php if ( '' !== $api_key_hint ) : ?>
+								<p class="description">
+									<?php
+									/* translators: %s: masked API key prefix such as bgd_live_ab12…wxyz */
+									echo esc_html( sprintf( __( 'A key is saved (%s). Leave the field blank to keep it, or paste a new key to replace it.', 'bigde-gpsr-passport-for-woocommerce' ), $api_key_hint ) );
+									?>
+								</p>
+								<label><input type="checkbox" name="bigde_gpsr_api_key_remove" value="1" /> <?php esc_html_e( 'Remove the saved API key', 'bigde-gpsr-passport-for-woocommerce' ); ?></label>
+							<?php endif; ?>
 						</td>
 					</tr>
 				</table>
@@ -400,6 +466,9 @@ function bigde_gpsr_render_settings_page() {
 		btn.addEventListener('click', function(){
 			btn.disabled = true;
 			var totalSynced = 0;
+			var totalSkippedQuota = 0;
+			var totalGtinConflicts = 0;
+			var totalLocked = 0;
 			function runPage(page) {
 				st.textContent = 'Syncing batch ' + page + '...';
 				var fd = new FormData();
@@ -416,11 +485,19 @@ function bigde_gpsr_render_settings_page() {
 							return;
 						}
 						totalSynced += (j.data.synced || 0);
+						totalSkippedQuota += (j.data.skipped_quota || 0);
+						totalGtinConflicts += (j.data.gtin_conflicts || 0);
+						totalLocked += (j.data.skipped_locked || 0);
 						if (j.data.has_more && page < 50) {
 							runPage(page + 1);
 						} else {
-							st.style.color = '#008751';
-							st.textContent = '✓ Synced ' + totalSynced + ' product(s) with 24-language .LIVE QR Passports!';
+							var msg = '✓ Synced ' + totalSynced + ' product(s) with 24-language .LIVE QR Passports.';
+							var warn = false;
+							if (totalSkippedQuota > 0) { msg += ' ' + totalSkippedQuota + ' skipped: plan SKU limit reached (upgrade at bigde.live/pricing).'; warn = true; }
+							if (totalGtinConflicts > 0) { msg += ' ' + totalGtinConflicts + ' GTIN(s) already registered by another BIGDE account were not linked (passport created without GS1 Digital Link).'; warn = true; }
+							if (totalLocked > 0) { msg += ' ' + totalLocked + ' locked passport(s) skipped.'; warn = true; }
+							st.style.color = warn ? '#b45309' : '#008751';
+							st.textContent = msg;
 							btn.disabled = false;
 						}
 					})
@@ -552,9 +629,10 @@ function bigde_gpsr_ajax_bulk_sync() {
 	}
 
 	$synced_count = 0;
+	$gtin_conflicts = isset( $body['gtinConflicts'] ) ? absint( $body['gtinConflicts'] ) : 0;
 	if ( ! empty( $body['results'] ) && is_array( $body['results'] ) ) {
 		foreach ( $body['results'] as $row ) {
-			if ( ! is_array( $row ) || empty( $row['sku'] ) || empty( $row['passportId'] ) ) {
+			if ( ! is_array( $row ) || empty( $row['sku'] ) || empty( $row['passportId'] ) || ! empty( $row['skipped'] ) ) {
 				continue;
 			}
 			$key = strtolower( trim( (string) $row['sku'] ) );
@@ -567,8 +645,11 @@ function bigde_gpsr_ajax_bulk_sync() {
 
 	wp_send_json_success(
 		array(
-			'synced'   => $synced_count,
-			'has_more' => count( $query_ids ) >= $per_page,
+			'synced'         => $synced_count,
+			'skipped_quota'  => isset( $body['skippedQuota'] ) ? absint( $body['skippedQuota'] ) : 0,
+			'skipped_locked' => isset( $body['skippedLocked'] ) ? absint( $body['skippedLocked'] ) : 0,
+			'gtin_conflicts' => $gtin_conflicts,
+			'has_more'       => count( $query_ids ) >= $per_page,
 		)
 	);
 }
@@ -678,7 +759,7 @@ function bigde_gpsr_render_product_data_panel() {
 
 	$studio_args = array(
 		'platform' => 'woocommerce',
-		'from'     => 'woo-plugin-110',
+		'from'     => 'woo-plugin-111',
 	);
 	if ( '' !== $product_title ) {
 		$studio_args['product'] = $product_title;
