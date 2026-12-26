@@ -7,6 +7,7 @@ on:
     paths:
       - "readme.txt"
       - "woocommerce-bigde-passport.php"
+      - "wpml-config.xml"
       - ".github/workflows/wp-org-deploy.yml"
   workflow_dispatch:
 
@@ -47,8 +48,8 @@ jobs:
           fi
 
           mkdir -p /tmp/wp-svn/trunk "/tmp/wp-svn/tags/${STABLE_TAG}"
-          cp -f readme.txt woocommerce-bigde-passport.php /tmp/wp-svn/trunk/
-          cp -f readme.txt woocommerce-bigde-passport.php "/tmp/wp-svn/tags/${STABLE_TAG}/"
+          cp -f readme.txt woocommerce-bigde-passport.php wpml-config.xml /tmp/wp-svn/trunk/
+          cp -f readme.txt woocommerce-bigde-passport.php wpml-config.xml "/tmp/wp-svn/tags/${STABLE_TAG}/"
 
           cd /tmp/wp-svn
           svn status | awk '/^\?/{print substr($0, 9)}' | xargs -r -I{} svn add --force "{}"
