@@ -1,6 +1,6 @@
-=== BIGDE EU GPSR & Digital Product Passport for WooCommerce ===
+=== GPSR Product Safety & Digital Product Passport for WooCommerce – BIGDE ===
 Contributors: yoggu
-Tags: gpsr, woocommerce, responsible-person, digital-product-passport, espr
+Tags: gpsr, product-safety, digital-product-passport, responsible-person, woocommerce
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,7 +8,7 @@ Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display EU GPSR (2023/988) Article 19 manufacturer, EU Responsible Person, safety warnings, and BIGDE Digital Product Passports.
+GPSR Product Safety (EU 2023/988) & Digital Product Passport for WooCommerce: Manufacturer, EU Responsible Person, GTIN/GS1 QR & safety warnings.
 
 == Description ==
 
