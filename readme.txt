@@ -63,8 +63,8 @@ Yes, it uses standard WooCommerce product meta and summary hooks with zero custo
 
 == Screenshots ==
 
-1. WooCommerce Product Data -> General tab showing standalone EU GPSR Manufacturer, EU Responsible Person, Batch/Model/GTIN, Safety Warnings, and optional BIGDE Passport ID fields.
-2. Public WooCommerce product page displaying the accessible EU GPSR Product Safety & Compliance card with zero external JavaScript.
+1. WooCommerce Product Data -> EU GPSR & DPP tab with Store-Wide Inheritance, Manufacturer, EU/NI Responsible Person, GS1 Digital Link (/01/{GTIN14}), Variable Product overrides, and 1-Click BIGDE 24-Language QR Studio shortcut.
+2. Storefront EU GPSR Article 19 Product Safety & Digital Product Passport compliance card with ISO/IEC 18975 GS1 Digital Link verification and zero external JavaScript.
 
 == Changelog ==
 
