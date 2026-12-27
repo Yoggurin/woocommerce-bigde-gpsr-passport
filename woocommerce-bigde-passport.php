@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       BIGDE EU GPSR & Digital Product Passport for WooCommerce
+ * Plugin Name:       GPSR Product Safety & Digital Product Passport for WooCommerce – BIGDE
  * Plugin URI:        https://bigde.live/studio
  * Description:       Display EU GPSR (2023/988) Article 19 manufacturer, EU Responsible Person, safety warnings, Store-Wide Defaults, Variable Product & GTIN/GS1 Digital Link support, CSV Import/Export, and optional BIGDE.LIVE 24-language Digital Product Passports.
  * Version:           1.1.1
