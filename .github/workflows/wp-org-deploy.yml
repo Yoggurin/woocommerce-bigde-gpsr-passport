@@ -8,6 +8,7 @@ on:
       - "readme.txt"
       - "woocommerce-bigde-passport.php"
       - "wpml-config.xml"
+      - "assets/**"
       - ".github/workflows/wp-org-deploy.yml"
   workflow_dispatch:
 
@@ -40,6 +41,8 @@ jobs:
             --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
           svn update --set-depth infinity /tmp/wp-svn/trunk \
             --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
+          svn update --set-depth infinity /tmp/wp-svn/assets \
+            --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive || true
           svn update --set-depth immediates /tmp/wp-svn/tags \
             --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
           if [ -d "/tmp/wp-svn/tags/${STABLE_TAG}" ]; then
@@ -47,12 +50,20 @@ jobs:
               --username "${SVN_USERNAME}" --password "${SVN_PASSWORD}" --no-auth-cache --non-interactive
           fi
 
-          mkdir -p /tmp/wp-svn/trunk "/tmp/wp-svn/tags/${STABLE_TAG}"
+          mkdir -p /tmp/wp-svn/trunk "/tmp/wp-svn/tags/${STABLE_TAG}" /tmp/wp-svn/assets
           cp -f readme.txt woocommerce-bigde-passport.php wpml-config.xml /tmp/wp-svn/trunk/
           cp -f readme.txt woocommerce-bigde-passport.php wpml-config.xml "/tmp/wp-svn/tags/${STABLE_TAG}/"
+          if [ -d "assets" ]; then
+            cp -f assets/*.png /tmp/wp-svn/assets/ 2>/dev/null || true
+          fi
 
           cd /tmp/wp-svn
           svn status | awk '/^\?/{print substr($0, 9)}' | xargs -r -I{} svn add --force "{}"
+          for png in assets/*.png; do
+            if [ -f "$png" ]; then
+              svn propset svn:mime-type image/png "$png" >/dev/null 2>&1 || true
+            fi
+          done
           svn status
 
           if [ -n "$(svn status)" ]; then
