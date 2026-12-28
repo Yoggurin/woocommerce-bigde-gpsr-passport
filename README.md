@@ -9,7 +9,7 @@ Embed live 24-language **EU GPSR (Regulation (EU) 2023/988)** and **ESPR Digital
 - **Chrome Web Store Art. 19 Auditor Extension:** [https://chromewebstore.google.com/detail/dgpdmkbhhhdhcdfokoodjfnnohpnikmg](https://chromewebstore.google.com/detail/dgpdmkbhhhdhcdfokoodjfnnohpnikmg)
 - **QR Passport Studio (14-Day Free Trial):** [https://bigde.live/studio](https://bigde.live/studio)
 - **B2B Partner Program (30% Recurring):** [https://bigde.live/partners](https://bigde.live/partners)
-- **BIGDE Open Compliance Hub (GitHub):** [https://github.com/Yoggurin/bigde](https://github.com/Yoggurin/bigde)
+- **BIGDE Open Compliance Hub (GitHub):** [https://github.com/bigde-live/bigde](https://github.com/bigde-live/bigde)
 
 ## Why EU WooCommerce Stores Need This
 
@@ -31,7 +31,7 @@ With **BIGDE.LIVE**, you generate a single live 24-EU-language Digital Product P
 
 ## Installation
 
-1. Download the latest release package from the [GitHub Releases](https://github.com/Yoggurin/woocommerce-bigde-gpsr-passport/releases) page (or clone/download this repository directly from GitHub).
+1. Download the latest release package from the [GitHub Releases](https://github.com/bigde-live/woocommerce-bigde-gpsr-passport/releases) page (or clone/download this repository directly from GitHub).
 2. In your WordPress Admin, go to **Plugins → Add New → Upload Plugin** and upload the plugin package.
 3. Activate **BIGDE EU GPSR & Digital Product Passport**.
 4. Edit any WooCommerce product, enter your BIGDE Passport ID (created at [bigde.live/studio](https://bigde.live/studio)), and click **Update**.
