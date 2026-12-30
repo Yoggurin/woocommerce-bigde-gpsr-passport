@@ -4,7 +4,7 @@ Tags: gpsr, product-safety, digital-product-passport, responsible-person, woocom
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,10 @@ Yes, it uses standard WooCommerce product meta and summary hooks with zero custo
 2. Storefront EU GPSR Article 19 Product Safety & Digital Product Passport compliance card with ISO/IEC 18975 GS1 Digital Link verification and zero external JavaScript.
 
 == Changelog ==
+
+= 1.1.2 =
+* Compatibility: added explicit `WC requires at least: 8.0` and `WC tested up to: 11.4` headers for WooCommerce 11.4.2 HPOS & admin compatibility.
+* Studio Pre-fill: updated WooCommerce -> BIGDE Studio pre-fill attribution (`woo-plugin-112`) for streamlined category & 24-language QR generation.
 
 = 1.1.1 =
 * Security: the saved BIGDE API Key is no longer re-rendered inside the settings form. A masked hint (prefix + last 4 characters) is shown instead; leave the field blank to keep the stored key, paste a new one to replace it, or tick "Remove the saved API key".

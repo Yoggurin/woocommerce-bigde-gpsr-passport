@@ -3,9 +3,11 @@
  * Plugin Name:       GPSR Product Safety & Digital Product Passport for WooCommerce – BIGDE
  * Plugin URI:        https://bigde.live/studio
  * Description:       Display EU GPSR (2023/988) Article 19 manufacturer, EU Responsible Person, safety warnings, Store-Wide Defaults, Variable Product & GTIN/GS1 Digital Link support, CSV Import/Export, and optional BIGDE.LIVE 24-language Digital Product Passports.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
+ * WC requires at least: 8.0
+ * WC tested up to:   11.4
  * Author:            BIGDE
  * Author URI:        https://bigde.live
  * License:           GPLv2 or later
@@ -18,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BIGDE_GPSR_VERSION', '1.1.1' );
+define( 'BIGDE_GPSR_VERSION', '1.1.2' );
 
 /**
  * Declare compatibility with WooCommerce High-Performance Order Storage (HPOS).
@@ -759,7 +761,7 @@ function bigde_gpsr_render_product_data_panel() {
 
 	$studio_args = array(
 		'platform' => 'woocommerce',
-		'from'     => 'woo-plugin-111',
+		'from'     => 'woo-plugin-112',
 	);
 	if ( '' !== $product_title ) {
 		$studio_args['product'] = $product_title;
