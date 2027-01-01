@@ -12,6 +12,8 @@ GPSR Product Safety (EU 2023/988) & Digital Product Passport for WooCommerce: Ma
 
 == Description ==
 
+[youtube https://www.youtube.com/watch?v=UBB1Gmy5vLM]
+
 Under **Regulation (EU) 2023/988 (General Product Safety Regulation — GPSR Article 19)** and **Regulation (EU) 2024/1781 (ESPR)**, online stores selling physical consumer products into the European Union must display manufacturer details, EU Responsible Person contact information, product/batch traceability, and localized safety warnings before checkout.
 
 This lightweight plugin works **100% standalone** inside WooCommerce and also supports optional linking to **BIGDE.LIVE** 24-language Digital Product Passports:
